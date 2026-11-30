@@ -325,13 +325,14 @@ saveButton.addEventListener("click", async () => {
 
     // 印刷時にプリンターの印刷不可領域で切れないよう、
     // シートの周囲に余白を取る
-    const SHEET_PADDING = 28;
+    const SHEET_PADDING_X = 28;
+    const SHEET_PADDING_Y = 22;
 
     const LABEL_WIDTH =
-        (A4_WIDTH - SHEET_PADDING * 2) / COLS;
+        (A4_WIDTH - SHEET_PADDING_X * 2) / COLS;
 
     const LABEL_HEIGHT =
-        (A4_HEIGHT - SHEET_PADDING * 2) / ROWS;
+        (A4_HEIGHT - SHEET_PADDING_Y * 2) / ROWS;
 
 
     // =================================================
@@ -369,7 +370,7 @@ saveButton.addEventListener("click", async () => {
         "border-box";
 
     sheet.style.padding =
-        `${SHEET_PADDING}px`;
+        `${SHEET_PADDING_Y}px ${SHEET_PADDING_X}px`;
 
     sheet.style.overflow = "hidden";
 
@@ -464,7 +465,7 @@ saveButton.addEventListener("click", async () => {
             "100%";
 
         line1.style.fontSize =
-            "12px";
+            "11px";
 
         line1.style.fontWeight =
             "700";
@@ -507,7 +508,7 @@ saveButton.addEventListener("click", async () => {
                 "100%";
 
             line2.style.fontSize =
-                "12px";
+                "11px";
 
             line2.style.fontWeight =
                 "700";
@@ -559,10 +560,10 @@ saveButton.addEventListener("click", async () => {
             `${LABEL_WIDTH - 58}px`;
 
         barcode.style.height =
-            "32px";
+            "30px";
 
         barcode.style.margin =
-            "2px auto 0";
+            "0 auto";
 
         barcode.style.overflow =
             "visible";
@@ -582,10 +583,10 @@ saveButton.addEventListener("click", async () => {
             `${LABEL_WIDTH - 16}px`;
 
         imageArea.style.height =
-            "48px";
+            "56px";
 
         imageArea.style.margin =
-            "4px auto 0";
+            "0 auto";
 
         imageArea.style.display =
             "flex";
