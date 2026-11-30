@@ -704,7 +704,7 @@ saveButton.addEventListener("click", async () => {
                     backgroundColor:
                         "#ffffff",
 
-                    scale: 2,
+                    scale: 4,
 
                     width:
                         A4_WIDTH,
