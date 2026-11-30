@@ -323,11 +323,15 @@ saveButton.addEventListener("click", async () => {
     const COLS = 7;
     const ROWS = 6;
 
+    // 印刷時にプリンターの印刷不可領域で切れないよう、
+    // シートの周囲に余白を取る
+    const SHEET_PADDING = 28;
+
     const LABEL_WIDTH =
-        A4_WIDTH / COLS;
+        (A4_WIDTH - SHEET_PADDING * 2) / COLS;
 
     const LABEL_HEIGHT =
-        A4_HEIGHT / ROWS;
+        (A4_HEIGHT - SHEET_PADDING * 2) / ROWS;
 
 
     // =================================================
@@ -360,7 +364,12 @@ saveButton.addEventListener("click", async () => {
         `repeat(${ROWS}, ${LABEL_HEIGHT}px)`;
 
     sheet.style.margin = "0";
-    sheet.style.padding = "0";
+
+    sheet.style.boxSizing =
+        "border-box";
+
+    sheet.style.padding =
+        `${SHEET_PADDING}px`;
 
     sheet.style.overflow = "hidden";
 
@@ -547,13 +556,13 @@ saveButton.addEventListener("click", async () => {
             "block";
 
         barcode.style.width =
-            `${LABEL_WIDTH - 64}px`;
+            `${LABEL_WIDTH - 58}px`;
 
         barcode.style.height =
             "32px";
 
         barcode.style.margin =
-            "4px auto 0";
+            "2px auto 0";
 
         barcode.style.overflow =
             "visible";
@@ -573,7 +582,7 @@ saveButton.addEventListener("click", async () => {
             `${LABEL_WIDTH - 16}px`;
 
         imageArea.style.height =
-            "52px";
+            "48px";
 
         imageArea.style.margin =
             "4px auto 0";
@@ -632,21 +641,21 @@ saveButton.addEventListener("click", async () => {
             {
                 format: "ean13",
 
-                width: 0.65,
+                width: 1.2,
 
                 height: 26,
 
                 displayValue: true,
 
-                fontSize: 8,
+                fontSize: 9,
 
                 marginTop: 2,
 
                 marginBottom: 2,
 
-                marginLeft: 8,
+                marginLeft: 12,
 
-                marginRight: 8
+                marginRight: 20
             }
         );
     }
