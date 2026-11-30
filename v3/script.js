@@ -538,7 +538,7 @@ saveButton.addEventListener("click", async () => {
             `${LABEL_WIDTH - 58}px`;
 
         barcode.style.height =
-            "38px";
+            "32px";
 
         barcode.style.margin =
             "4px auto 0";
@@ -561,7 +561,7 @@ saveButton.addEventListener("click", async () => {
             `${LABEL_WIDTH - 16}px`;
 
         imageArea.style.height =
-            "58px";
+            "52px";
 
         imageArea.style.margin =
             "4px auto 0";
@@ -628,7 +628,9 @@ saveButton.addEventListener("click", async () => {
 
                 fontSize: 9,
 
-                margin: 10,
+                marginTop: 2,
+
+                marginBottom: 2,
 
                 marginLeft: 16,
 
