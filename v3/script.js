@@ -199,9 +199,9 @@ function updatePreview() {
 
                     margin: 10,
 
-                    marginLeft: 20,
+                    marginLeft: 18,
 
-                    marginRight: 20
+                    marginRight: 18
                 }
             );
 
@@ -363,46 +363,6 @@ saveButton.addEventListener("click", async () => {
     sheet.style.padding = "0";
 
     sheet.style.overflow = "hidden";
-
-
-    // =================================================
-    // バーコードは1回だけ生成して複製する（42回生成しない）
-    // =================================================
-
-    const barcodeTemplate =
-        document.createElementNS(
-            "http://www.w3.org/2000/svg",
-            "svg"
-        );
-
-    barcodeTemplate.setAttribute(
-        "xmlns",
-        "http://www.w3.org/2000/svg"
-    );
-
-    JsBarcode(
-        barcodeTemplate,
-        jan,
-        {
-            format: "ean13",
-
-            width: 1.35,
-
-            height: 26,
-
-            displayValue: true,
-
-            fontSize: 9,
-
-            marginTop: 2,
-
-            marginBottom: 2,
-
-            marginLeft: 20,
-
-            marginRight: 20
-        }
-    );
 
 
     // =================================================
@@ -571,14 +531,23 @@ saveButton.addEventListener("click", async () => {
         // =================================================
 
         const barcode =
-            barcodeTemplate.cloneNode(true);
+            document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "svg"
+            );
+
+
+        barcode.setAttribute(
+            "xmlns",
+            "http://www.w3.org/2000/svg"
+        );
 
 
         barcode.style.display =
             "block";
 
         barcode.style.width =
-            `${LABEL_WIDTH - 72}px`;
+            `${LABEL_WIDTH - 64}px`;
 
         barcode.style.height =
             "32px";
@@ -651,6 +620,35 @@ saveButton.addEventListener("click", async () => {
         label.appendChild(content);
 
         sheet.appendChild(label);
+
+
+        // =================================================
+        // EAN-13
+        // =================================================
+
+        JsBarcode(
+            barcode,
+            jan,
+            {
+                format: "ean13",
+
+                width: 0.65,
+
+                height: 26,
+
+                displayValue: true,
+
+                fontSize: 8,
+
+                marginTop: 2,
+
+                marginBottom: 2,
+
+                marginLeft: 8,
+
+                marginRight: 8
+            }
+        );
     }
 
 
