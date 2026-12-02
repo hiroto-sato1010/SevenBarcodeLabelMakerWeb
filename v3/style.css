@@ -130,6 +130,162 @@ h1 {
 
 
 /* =========================
+   履歴に保存ボタン
+========================= */
+
+#historySaveButton {
+    width: 100%;
+    height: 48px;
+
+    margin-top: 10px;
+
+    border: 1px solid #e60012;
+    border-radius: 8px;
+
+    background: white;
+    color: #e60012;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+#historyMessage {
+    min-height: 18px;
+
+    margin-top: 8px;
+
+    font-size: 14px;
+    color: #0a7d2c;
+}
+
+
+/* =========================
+   保存した履歴リスト
+========================= */
+
+#historyList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.history-empty {
+    color: #777;
+    font-size: 14px;
+}
+
+.history-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 8px;
+
+    background: white;
+
+    border: 1px solid #dddddd;
+    border-radius: 10px;
+}
+
+.history-thumb {
+    width: 46px;
+    height: 46px;
+
+    flex: none;
+
+    object-fit: contain;
+    background: white;
+}
+
+.history-thumb-empty {
+    width: 46px;
+    height: 46px;
+
+    flex: none;
+
+    border: 1px dashed #cccccc;
+    border-radius: 6px;
+}
+
+.history-texts {
+    flex: 1;
+    min-width: 0;
+}
+
+.history-name {
+    font-size: 15px;
+    font-weight: 700;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.history-jan {
+    font-size: 13px;
+    color: #555;
+}
+
+.history-load {
+    height: 38px;
+
+    flex: none;
+
+    padding: 0 14px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #e60012;
+    color: white;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.history-del {
+    height: 38px;
+
+    flex: none;
+
+    padding: 0 12px;
+
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+
+    background: white;
+    color: #555;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+#historyClearButton {
+    width: 100%;
+    height: 40px;
+
+    margin-top: 10px;
+
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+
+    background: white;
+    color: #555;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+/* =========================
    プレビュー
 ========================= */
 

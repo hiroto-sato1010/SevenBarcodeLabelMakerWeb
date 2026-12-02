@@ -496,7 +496,7 @@ saveButton.addEventListener("click", async () => {
     // 印刷時にプリンターの印刷不可領域で切れないよう、
     // シートの周囲に余白を取る
     const SHEET_PADDING_X = 28;
-    const SHEET_PADDING_Y = 22;
+    const SHEET_PADDING_Y = 20;
 
     const LABEL_WIDTH =
         (A4_WIDTH - SHEET_PADDING_X * 2) / COLS;
@@ -635,13 +635,13 @@ saveButton.addEventListener("click", async () => {
             "100%";
 
         line1.style.fontSize =
-            "11px";
+            "10.5px";
 
         line1.style.fontWeight =
             "700";
 
         line1.style.lineHeight =
-            "1.12";
+            "1.05";
 
         line1.style.whiteSpace =
             "nowrap";
@@ -678,13 +678,13 @@ saveButton.addEventListener("click", async () => {
                 "100%";
 
             line2.style.fontSize =
-                "11px";
+                "10.5px";
 
             line2.style.fontWeight =
                 "700";
 
             line2.style.lineHeight =
-                "1.12";
+                "1.05";
 
             line2.style.whiteSpace =
                 "nowrap";
@@ -696,7 +696,7 @@ saveButton.addEventListener("click", async () => {
                 "ellipsis";
 
             line2.style.margin =
-                "2px 0 0 0";
+                "1px 0 0 0";
 
             line2.style.padding =
                 "0";
@@ -730,7 +730,7 @@ saveButton.addEventListener("click", async () => {
             `${LABEL_WIDTH - 58}px`;
 
         barcode.style.height =
-            "30px";
+            "27px";
 
         barcode.style.margin =
             "0 auto";
@@ -753,7 +753,7 @@ saveButton.addEventListener("click", async () => {
             `${LABEL_WIDTH - 16}px`;
 
         imageArea.style.height =
-            "60px";
+            "68px";
 
         imageArea.style.margin =
             "0 auto";
@@ -814,15 +814,15 @@ saveButton.addEventListener("click", async () => {
 
                 width: 1.2,
 
-                height: 26,
+                height: 23,
 
                 displayValue: true,
 
-                fontSize: 9,
+                fontSize: 8,
 
-                marginTop: 2,
+                marginTop: 1,
 
-                marginBottom: 2,
+                marginBottom: 1,
 
                 marginLeft: 12,
 
@@ -1009,3 +1009,361 @@ if (isIOS) {
     }
 
 });
+
+
+// =====================================================
+// 履歴（保存ボタンで保存する方式）
+// 商品名・JAN・画像をセットでブラウザ内に保存し、
+// 選ぶだけで呼び出せるようにする
+// =====================================================
+
+const HISTORY_KEY = "bakingLabelHistoryV1";
+
+const historySaveButton =
+    document.getElementById("historySaveButton");
+
+const historyMessage =
+    document.getElementById("historyMessage");
+
+const historyList =
+    document.getElementById("historyList");
+
+const historyCount =
+    document.getElementById("historyCount");
+
+const historyClearButton =
+    document.getElementById("historyClearButton");
+
+
+function loadHistory() {
+
+    try {
+
+        const raw =
+            localStorage.getItem(HISTORY_KEY);
+
+        if (!raw) {
+            return [];
+        }
+
+        const list = JSON.parse(raw);
+
+        return Array.isArray(list) ? list : [];
+
+    } catch (error) {
+
+        return [];
+    }
+}
+
+
+function storeHistory(list) {
+
+    localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify(list)
+    );
+}
+
+
+function showHistoryMessage(text) {
+
+    historyMessage.textContent = text;
+}
+
+
+// =========================
+// 履歴に保存
+// =========================
+
+historySaveButton.addEventListener("click", () => {
+
+    const name1 =
+        productNameLine1.value.trim();
+
+    const name2 =
+        productNameLine2.value.trim();
+
+    const jan =
+        barcodeNumber.value.trim();
+
+
+    if (!name1) {
+
+        alert("商品名を入力してください。");
+        return;
+    }
+
+    if (jan.length !== 13) {
+
+        alert("JANコードを13桁入力してください。");
+        return;
+    }
+
+
+    const entry = {
+        id: Date.now(),
+        name1: name1,
+        name2: name2,
+        jan: jan,
+        image: selectedImageDataUrl
+    };
+
+
+    const list = loadHistory();
+
+    // 同じ商品名＋JANがあれば上書き（一番上へ移動）
+    const existingIndex = list.findIndex(item =>
+        item.name1 === entry.name1 &&
+        item.name2 === entry.name2 &&
+        item.jan === entry.jan
+    );
+
+    const isUpdate = existingIndex >= 0;
+
+    if (isUpdate) {
+        list.splice(existingIndex, 1);
+    }
+
+    list.unshift(entry);
+
+
+    try {
+
+        storeHistory(list);
+
+    } catch (error) {
+
+        alert(
+            "保存できませんでした。\n" +
+            "ブラウザの保存容量がいっぱいの可能性があります。\n" +
+            "古い履歴を削除してからお試しください。"
+        );
+
+        return;
+    }
+
+
+    renderHistory();
+
+    showHistoryMessage(
+        isUpdate
+            ? "履歴を上書き保存しました。"
+            : "履歴に保存しました。"
+    );
+});
+
+
+// =========================
+// 履歴リスト表示
+// =========================
+
+function renderHistory() {
+
+    const list = loadHistory();
+
+    historyCount.textContent =
+        list.length ? `（${list.length}件）` : "";
+
+    historyClearButton.style.display =
+        list.length ? "" : "none";
+
+    historyList.innerHTML = "";
+
+
+    if (!list.length) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "history-empty";
+        empty.textContent = "まだ保存がありません。";
+
+        historyList.appendChild(empty);
+
+        return;
+    }
+
+
+    for (const item of list) {
+
+        const row = document.createElement("div");
+
+        row.className = "history-item";
+
+
+        // QR画像サムネイル
+        if (item.image) {
+
+            const thumb = document.createElement("img");
+
+            thumb.className = "history-thumb";
+            thumb.src = item.image;
+            thumb.alt = "";
+
+            row.appendChild(thumb);
+
+        } else {
+
+            const thumbEmpty = document.createElement("div");
+
+            thumbEmpty.className = "history-thumb-empty";
+
+            row.appendChild(thumbEmpty);
+        }
+
+
+        // 商品名とJAN
+        const texts = document.createElement("div");
+
+        texts.className = "history-texts";
+
+        const nameDiv = document.createElement("div");
+
+        nameDiv.className = "history-name";
+        nameDiv.textContent =
+            item.name2
+                ? `${item.name1} ${item.name2}`
+                : item.name1;
+
+        const janDiv = document.createElement("div");
+
+        janDiv.className = "history-jan";
+        janDiv.textContent = item.jan;
+
+        texts.appendChild(nameDiv);
+        texts.appendChild(janDiv);
+
+        row.appendChild(texts);
+
+
+        // 呼び出すボタン
+        const loadBtn = document.createElement("button");
+
+        loadBtn.type = "button";
+        loadBtn.className = "history-load";
+        loadBtn.textContent = "呼び出す";
+        loadBtn.dataset.id = item.id;
+
+        row.appendChild(loadBtn);
+
+
+        // 削除ボタン
+        const delBtn = document.createElement("button");
+
+        delBtn.type = "button";
+        delBtn.className = "history-del";
+        delBtn.textContent = "削除";
+        delBtn.dataset.id = item.id;
+
+        row.appendChild(delBtn);
+
+
+        historyList.appendChild(row);
+    }
+}
+
+
+// =========================
+// 呼び出す・削除（リスト内のボタン）
+// =========================
+
+historyList.addEventListener("click", (event) => {
+
+    const loadBtn =
+        event.target.closest(".history-load");
+
+    const delBtn =
+        event.target.closest(".history-del");
+
+
+    if (loadBtn) {
+
+        const id = Number(loadBtn.dataset.id);
+
+        const item =
+            loadHistory().find(e => e.id === id);
+
+        if (!item) {
+            return;
+        }
+
+        productNameLine1.value = item.name1;
+        productNameLine2.value = item.name2 || "";
+        barcodeNumber.value = item.jan;
+
+        selectedImageDataUrl = item.image || null;
+
+        imageInput.value = "";
+
+        clearImageButton.style.display =
+            selectedImageDataUrl ? "" : "none";
+
+        updatePreview();
+
+        showHistoryMessage(
+            `「${item.name1}」を呼び出しました。`
+        );
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+        return;
+    }
+
+
+    if (delBtn) {
+
+        const id = Number(delBtn.dataset.id);
+
+        const list = loadHistory();
+
+        const item = list.find(e => e.id === id);
+
+        if (!item) {
+            return;
+        }
+
+        if (!confirm(`「${item.name1}」の履歴を削除しますか？`)) {
+            return;
+        }
+
+        storeHistory(
+            list.filter(e => e.id !== id)
+        );
+
+        renderHistory();
+
+        showHistoryMessage("履歴を削除しました。");
+    }
+});
+
+
+// =========================
+// 履歴を全部削除
+// =========================
+
+historyClearButton.addEventListener("click", () => {
+
+    if (!confirm("保存した履歴を全部削除しますか？")) {
+        return;
+    }
+
+    try {
+        localStorage.removeItem(HISTORY_KEY);
+    } catch (error) {
+        // 失敗しても表示だけはリセットする
+    }
+
+    renderHistory();
+
+    showHistoryMessage("履歴を全部削除しました。");
+});
+
+
+// =========================
+// 起動時に履歴を表示
+// =========================
+
+renderHistory();
