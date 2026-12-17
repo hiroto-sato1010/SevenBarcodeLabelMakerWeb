@@ -179,6 +179,12 @@ saveButton.addEventListener("click", async () => {
         barcodeNumber.value.trim();
 
 
+    // 履歴に保存
+    if (jan.length === 13) {
+        saveHistory(name1, name2, jan);
+    }
+
+
     // =========================
     // JAN確認
     // =========================
@@ -455,7 +461,7 @@ saveButton.addEventListener("click", async () => {
             "block";
 
         barcode.style.width =
-            `${LABEL_WIDTH - 20}px`;
+            `${LABEL_WIDTH - 36}px`;
 
         barcode.style.height =
             "55px";
@@ -484,7 +490,7 @@ saveButton.addEventListener("click", async () => {
             {
                 format: "ean13",
 
-                width: 1.35,
+                width: 1.18,
 
                 height: 42,
 
@@ -680,3 +686,107 @@ if (isIOS) {
     }
 
 });
+
+// =====================================================
+// 履歴（PNG保存時に自動で残る）
+// =====================================================
+
+const HISTORY_KEY = "fryerLabelHistoryV1";
+
+function loadHistory() {
+    try {
+        return JSON.parse(
+            localStorage.getItem(HISTORY_KEY)
+        ) || [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function saveHistory(name1, name2, jan) {
+    let history = loadHistory();
+
+    history = history.filter(item =>
+        !(
+            item.name1 === name1 &&
+            item.name2 === name2 &&
+            item.jan === jan
+        )
+    );
+
+    history.unshift({ name1, name2, jan });
+
+    localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify(history)
+    );
+
+    renderHistory();
+}
+
+function renderHistory() {
+    const list =
+        document.getElementById("historyList");
+
+    if (!list) return;
+
+    const history = loadHistory();
+
+    list.innerHTML = "";
+
+    if (history.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.textContent =
+            "まだ履歴がありません（PNG保存すると残ります）";
+        list.appendChild(empty);
+        return;
+    }
+
+    history.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "history-item";
+
+        const name = document.createElement("div");
+        name.className = "history-name";
+        name.textContent =
+            item.name1 +
+            (item.name2 ? " " + item.name2 : "");
+
+        const jan = document.createElement("div");
+        jan.className = "history-jan";
+        jan.textContent = item.jan;
+
+        const del = document.createElement("button");
+        del.className = "history-delete";
+        del.textContent = "×";
+        del.addEventListener("click", event => {
+            event.stopPropagation();
+            const h = loadHistory();
+            h.splice(index, 1);
+            localStorage.setItem(
+                HISTORY_KEY,
+                JSON.stringify(h)
+            );
+            renderHistory();
+        });
+
+        row.addEventListener("click", () => {
+            productNameLine1.value = item.name1;
+            productNameLine2.value = item.name2;
+            barcodeNumber.value = item.jan;
+            updatePreview();
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        });
+
+        row.appendChild(name);
+        row.appendChild(jan);
+        row.appendChild(del);
+        list.appendChild(row);
+    });
+}
+
+renderHistory();
