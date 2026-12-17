@@ -225,11 +225,15 @@ saveButton.addEventListener("click", async () => {
     const COLS = 7;
     const ROWS = 6;
 
+    // 印刷時に端が切れないよう、周囲に余白を入れて少し小さくする
+    const PRINT_MARGIN_X = 28;
+    const PRINT_MARGIN_Y = 20;
+
     const LABEL_WIDTH =
-        A4_WIDTH / COLS;
+        (A4_WIDTH - PRINT_MARGIN_X * 2) / COLS;
 
     const LABEL_HEIGHT =
-        A4_HEIGHT / ROWS;
+        (A4_HEIGHT - PRINT_MARGIN_Y * 2) / ROWS;
 
 
     // =================================================
@@ -262,7 +266,9 @@ saveButton.addEventListener("click", async () => {
         `repeat(${ROWS}, ${LABEL_HEIGHT}px)`;
 
     sheet.style.margin = "0";
-    sheet.style.padding = "0";
+    sheet.style.padding =
+        `${PRINT_MARGIN_Y}px ${PRINT_MARGIN_X}px`;
+    sheet.style.boxSizing = "border-box";
 
     sheet.style.overflow = "hidden";
 
@@ -632,7 +638,17 @@ if (isIOS) {
     // PCでは今まで通り自動ダウンロード
     const link = document.createElement("a");
 
-    link.download = "SevenBarcodeLabel_A4横.png";
+    const fileNameBase =
+        (productNameLine1.value.trim() +
+            (productNameLine2.value.trim()
+                ? " " + productNameLine2.value.trim()
+                : ""))
+            .replace(/[\\/:*?"<>|]/g, "");
+
+    link.download =
+        fileNameBase
+            ? `${fileNameBase}.png`
+            : "SevenBarcodeLabel_A4横.png";
     link.href = url;
 
     document.body.appendChild(link);
